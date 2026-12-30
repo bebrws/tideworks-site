@@ -470,7 +470,7 @@
   axes.forEach((id,i)=>get(id).onclick=()=>select(selected,i));
   for(const [id,sign] of [['minus',-1],['plus',1]]) {
     const button=get(id);
-    let pressed, canceled=false;
+    let pressed=null, releasedInside=false;
     const inside=e=>{
       const r=button.getBoundingClientRect();
       return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
@@ -481,11 +481,20 @@
     };
     button.onpointerleave=clear;
     button.onfocus=()=>{if(button.matches(':focus-visible')&&pressed==null) showPreview(sign)};
-    button.onblur=clear;
+    const cancel=()=>{
+      pressed=null;
+      releasedInside=false;
+      clear();
+    };
+    button.onblur=cancel;
+    globalThis.addEventListener('blur',cancel);
+    button.onkeydown=e=>{
+      if(e.repeat&&(e.key==='Enter'||e.key===' ')) e.preventDefault();
+    };
     button.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0) return;
       pressed=e.pointerId;
-      canceled=false;
+      releasedInside=false;
       button.setPointerCapture(pressed);
       showPreview(sign,true);
     };
@@ -498,21 +507,21 @@
     button.onpointerup=e=>{
       if(e.pointerId!==pressed) return;
       pressed=null;
-      canceled=!inside(e);
+      releasedInside=inside(e);
       clear();
     };
     button.onpointercancel=button.onlostpointercapture=e=>{
       if(e.pointerId!==pressed) return;
-      pressed=null;
-      canceled=true;
-      clear();
+      cancel();
     };
     button.onclick=e=>{
-      if(canceled&&e?.detail) return;
+      // Consume one release per pointer click. Keyboard and assistive clicks
+      // have no pointer sequence. Two genuine taps each get their own release.
+      if((e?.detail||e?.pointerType)&&!releasedInside) return;
+      cancel();
       turn(sign);
     };
   }
-  globalThis.addEventListener('blur',()=>showPreview(0));
   get('undo').onclick=()=>turn(0);
   get('reset').onclick=()=>start(board.index);
   get('next-level').onclick=()=>start((board.index+1)%3);
@@ -558,7 +567,11 @@
     const k=e.key.toLowerCase();
     const keys={arrowleft:()=>cycle(-1),arrowright:()=>cycle(1),x:()=>select(selected,0),
       y:()=>select(selected,1),z:()=>select(selected,2),'-':()=>turn(-1),'+':()=>turn(1),'=':()=>turn(1)};
-    if(Object.hasOwn(keys,k)) { e.preventDefault();keys[k](); }
+    if(Object.hasOwn(keys,k)) {
+      e.preventDefault();
+      if(e.repeat&&['-','+','='].includes(k)) return;
+      keys[k]();
+    }
   };
   game.hidden=false;
   try {
