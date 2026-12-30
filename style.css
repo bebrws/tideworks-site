@@ -106,6 +106,10 @@ h1, h2, h3 { font-weight: 930; letter-spacing: -.045em; line-height: 1.06 }
 #demo .selector [aria-pressed=true], #demo #spread[aria-pressed=true] { background:var(--axis); border-color:white; color:#03183e }
 #demo #spread[aria-pressed=true] { background:var(--aqua) }
 .turns { grid-template-columns: 1fr 1fr; margin-block:.55rem; color:var(--axis) }
+.turns button { gap:.55rem; touch-action:none; user-select:none; -webkit-touch-callout:none }
+#demo .turns button:enabled:active { transform:none; box-shadow:inset 0 2px 5px #041d4977 }
+#demo:not(.front) #minus svg, #demo.front #plus svg { transform:scaleX(-1) }
+#demo.previewing #prompt { color:var(--gold) }
 #demo #next-level, #demo .suggested, #demo #hint { background:linear-gradient(#ffe97c,#ffaf20); color:var(--ink); border-color:#fff096 }
 #demo #next-level { width:100%; margin:1rem auto }
 #demo #hint { width:auto; gap:.34rem; padding:0 .92rem; border-radius:1rem }

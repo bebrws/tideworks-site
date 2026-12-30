@@ -193,15 +193,33 @@
       }
       return this;
     }
-    indicator(axis,highlight) {
+    indicator(axis,direction,highlight) {
       const d=axes[axis], u=basis(d), v=cross(d,u);
-      const color=highlight?0xffc533:colors[axis];
+      const color=colors[axis];
       this.strip(70,color,(t,a)=>{
         const radial=mix(u,v,t*half*4), normal=mix(radial,d,a);
         return [add(mul(radial,.54),mul(normal,.015)),normal];
       },8);
       this.tube(mul(d,-.59),mul(d,.59),.009,color);
       for(const k of [-1,1]) this.sphere(mul(d,k*.59),.036,color);
+      // The tangent is the same signed cross product as the pipe's turn.
+      // Opposite arrows keep the near side readable as the camera orbits.
+      const ink=highlight?0xffda4d:color;
+      const length=highlight?.205:.14, width=highlight?.095:.061;
+      for(const angle of [.4,.4+Math.PI]) {
+        const radial=mix(u,v,angle), tangent=mul(cross(d,radial),direction);
+        const base=mul(radial,.54);
+        if(highlight) this.strip(20,ink,(t,a)=>{
+          const r=mix(u,v,angle-direction*(1-t)*1.18), normal=mix(r,d,a);
+          return [add(mul(r,.54),mul(normal,.019+.022*t)),normal];
+        },12);
+        this.strip(1,ink,(t,a)=>{
+          const side=mix(radial,d,a);
+          const p=add(base,t?mul(tangent,length):mul(side,width));
+          return [p,unit(add(mul(side,length),mul(tangent,width)))];
+        },20);
+        this.strip(1,ink,(t,a)=>[add(base,mul(mix(radial,d,a),t*width)),mul(tangent,-1)],20);
+      }
       return this;
     }
   }
@@ -279,7 +297,7 @@
       gl.uniform1f(this.glow,glow);
       gl.drawElements(gl.TRIANGLES,item.count,gl.UNSIGNED_SHORT,0);
     }
-    render(board,selected,axis,hint,animation) {
+    render(board,selected,axis,hint,animation,preview=0,phase=0) {
       const gl=this.gl, c=this.canvas, {width:w,height:h}=c.getBoundingClientRect();
       if(!w||!h) return;
       const dpi=Math.min(devicePixelRatio||1,2.5);
@@ -290,6 +308,7 @@
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       const right=mix(axes[0],axes[2],-this.yaw);
       const front=mix(mix(axes[2],axes[0],this.yaw),axes[1],this.pitch);
+      this.axisFacesViewer=front[axis]>=0;
       const up=cross(front,right);
       const project=p=>[dot(right,p),dot(up,p),dot(front,p)];
       const centers=board.pipes.map(p=>mul([p.x,p.y,p.z],this.spread));
@@ -322,7 +341,13 @@
             center,identity.map(v=>v*this.spread),.65);
         }
       });
-      if(!board.solved) this.draw('ring'+axis+!!hint,()=>new Mesh().indicator(axis,!!hint),centers[selected],identity,.88);
+      if(!board.solved) {
+        const direction=preview||hint?.direction||1;
+        const highlight=Boolean(preview||hint);
+        const spin=preview?axes.flatMap(a=>rotate(a,axes[axis],direction*phase)):identity;
+        this.draw(['ring',axis,direction,highlight].join('/'),()=>new Mesh().indicator(axis,direction,highlight),
+          centers[selected],spin,.88);
+      }
     }
     hit(x,y) {
       return this.targets.filter(t=>Math.hypot(x-t.x,y-t.y)<t.r).sort((a,b)=>b.z-a.z)[0]?.i;
@@ -340,9 +365,34 @@
   if (!globalThis.TidePuzzle || !globalThis.WebGLRenderingContext) return;
   const board = new TidePuzzle();
   const view = new TideView(canvas);
-  let selected, axis, hint, drag, frame;
-  const paint = animation => view.render(board,selected,axis,hint,animation);
+  let selected, axis, hint, drag, frame, status;
+  let preview=0, previewStart=0, previewFrame, currentAnimation;
+  function draw() {
+    const phase=preview&&!reduced.matches?(performance.now()-previewStart)*.0019:0;
+    view.render(board,selected,axis,hint,currentAnimation,preview,phase);
+    // Viewed from the positive side of the axis, +90° is counterclockwise.
+    game.classList.toggle('front',view.axisFacesViewer);
+  }
+  function paint(animation) { currentAnimation=animation; draw(); }
   const redraw = () => { cancelAnimationFrame(frame); paint(); };
+
+  function previewTick() {
+    draw();
+    if(preview&&!reduced.matches) previewFrame=requestAnimationFrame(previewTick);
+  }
+
+  function showPreview(direction,held=false) {
+    if(board.solved) direction=0;
+    if(direction!==preview) {
+      cancelAnimationFrame(previewFrame);
+      preview=direction;
+      previewStart=performance.now();
+      previewTick();
+    }
+    const turn=axes[axis]+(direction>0?' +90°':' −90°');
+    get('prompt').textContent=direction?turn+(held?' · Slide off to cancel':' · Preview'):status;
+    game.classList.toggle('previewing',!!direction);
+  }
 
   function animate(fn, duration=230) {
     cancelAnimationFrame(frame);
@@ -361,7 +411,8 @@
     const count=board.moves+(board.moves===1?' turn':' turns');
     get('moves').textContent=count+' · Par '+board.par;
     get('pipe').textContent='Pipe '+(selected+1);
-    get('prompt').textContent=board.solved?'Every pipe is flowing!':message||'Tap a pipe · Drag to orbit';
+    status=board.solved?'Every pipe is flowing!':message||'Tap a pipe · Drag to orbit';
+    showPreview(0);
     get('undo').disabled=!board.moves||board.solved;
     get('hint').disabled=board.solved;
     get('spread').setAttribute('aria-pressed',view.spread>1);
@@ -417,8 +468,51 @@
   get('prev').onclick=()=>cycle(-1);
   get('next').onclick=()=>cycle(1);
   axes.forEach((id,i)=>get(id).onclick=()=>select(selected,i));
-  get('minus').onclick=()=>turn(-1);
-  get('plus').onclick=()=>turn(1);
+  for(const [id,sign] of [['minus',-1],['plus',1]]) {
+    const button=get(id);
+    let pressed, canceled=false;
+    const inside=e=>{
+      const r=button.getBoundingClientRect();
+      return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    };
+    const clear=()=>{if(preview===sign) showPreview(0)};
+    button.onpointerenter=e=>{
+      if(e.pointerType!=='touch'&&!e.buttons) showPreview(sign);
+    };
+    button.onpointerleave=clear;
+    button.onfocus=()=>{if(button.matches(':focus-visible')&&pressed==null) showPreview(sign)};
+    button.onblur=clear;
+    button.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0) return;
+      pressed=e.pointerId;
+      canceled=false;
+      button.setPointerCapture(pressed);
+      showPreview(sign,true);
+    };
+    button.onpointermove=e=>{
+      if(e.pointerId!==pressed) return;
+      if(inside(e)!==(preview===sign)) showPreview(preview===sign?0:sign,true);
+    };
+    // Captured touch clicks can still target the original button after
+    // sliding away. Only a release inside counts as a deliberate move.
+    button.onpointerup=e=>{
+      if(e.pointerId!==pressed) return;
+      pressed=null;
+      canceled=!inside(e);
+      clear();
+    };
+    button.onpointercancel=button.onlostpointercapture=e=>{
+      if(e.pointerId!==pressed) return;
+      pressed=null;
+      canceled=true;
+      clear();
+    };
+    button.onclick=e=>{
+      if(canceled&&e?.detail) return;
+      turn(sign);
+    };
+  }
+  globalThis.addEventListener('blur',()=>showPreview(0));
   get('undo').onclick=()=>turn(0);
   get('reset').onclick=()=>start(board.index);
   get('next-level').onclick=()=>start((board.index+1)%3);
@@ -475,6 +569,6 @@
     game.hidden=true;
     throw e;
   }
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);game.hidden=true;get('still').hidden=false});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);cancelAnimationFrame(previewFrame);game.hidden=true;get('still').hidden=false});
   canvas.addEventListener('webglcontextrestored',()=>location.reload());
 })();

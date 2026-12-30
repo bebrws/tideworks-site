@@ -7,8 +7,8 @@
 <meta name="description" content="Try Tideworks for iPhone and iPad. Rotate pipes in three dimensions and guide water from the gold pump to every bend.">
 <meta name="theme-color" content="#041d49">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="tide-3d.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="tide-3d.js?v=2"></script>
 </head>
 <body>
 <svg class="definitions" width="0" height="0" aria-hidden="true"><defs>
@@ -52,7 +52,10 @@
           <button id="prev" aria-label="Previous movable pipe">‹</button><strong id="pipe"></strong><button id="next" aria-label="Next movable pipe">›</button>
           <button id="X" aria-label="X axis">X</button><button id="Y" aria-label="Y axis">Y</button><button id="Z" aria-label="Z axis">Z</button>
         </div>
-        <div class="turns"><button id="minus">↶ &nbsp;−90°</button><button id="plus">↷ &nbsp;+90°</button></div>
+        <div class="turns">
+          <button id="minus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 1 1-2.64-7.36L21 8.3M21 2v6.3h-6.3"/></svg>−90°</button>
+          <button id="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 1 1-2.64-7.36L21 8.3M21 2v6.3h-6.3"/></svg>+90°</button>
+        </div>
       </div>
       <button id="next-level" hidden>Next puzzle →</button>
       <div class="tools">
@@ -75,7 +78,7 @@
     <h2 id="how">Follow the water.</h2>
     <p>Water turns the pipes aqua as it flows. Fill every pipe and close every opening to win. Finish at or under par for three stars.</p>
     <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 1 10 5.5v11L12 23 2 17.5v-11zM2 6.5 12 12l10-5.5M12 12v11"/></svg>36 puzzles in 3D</h3>
-    <p>Drag to look around. Tap the diagonal arrows to separate the layers. Select a pipe, choose X, Y or Z, then turn it 90° in either direction.</p>
+    <p>Drag to look around. Tap the diagonal arrows to separate the layers. Select a pipe and choose X, Y or Z. In the demo, hover over a turn button or hold it to preview the direction. Slide off before releasing to cancel.</p>
     <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 20h4m-3 2.5h2"/></svg>Stuck on a turn?</h3>
     <p>Gold bands hold fixed pipes in place. Look for an orange opening on a movable pipe, or tap Hint to see which way to turn it.</p>
     <a class="more" href="support.html">Get help with the game <span aria-hidden="true">→</span></a>
