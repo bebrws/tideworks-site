@@ -69,39 +69,69 @@ h1, h2, h3 { font-weight: 930; letter-spacing: -.045em; line-height: 1.06 }
 .devices { gap: .5em; font-weight: 720; color: #e6f5ff; font-size: 1rem }
 .devices svg { width: 1.75em; height: auto; stroke-width: 1.85 }
 
-/* A playable sample of Classic mode. Keep the board large enough to tap. */
-.preview { justify-self: center; width: min(100%, 29rem, 51svh); min-width: min(100%, 21rem); position: relative }
-.case {
-  padding: 3.7%; border-radius: 10%; background: linear-gradient(145deg, #2e87c7, #0d458b 27%, #052964 67%, #107cae);
-  border: 2px solid #67e9ff;
-  box-shadow: inset 0 3px 0 #ccffff7a, inset 0 -4px 2px #071d5099, 0 7px #021b50, 0 8px 1px #209ac7, 0 28px 44px #001338a6, 0 0 60px #37e8ff3d;
+/* Playable 3D demo */
+[hidden] { display: none !important }
+.preview { width: min(100%,29rem); justify-self: center; text-align: center }
+#still img { width: min(55%,13rem); height: auto; border-radius: 16% / 7.5%; border: 2px solid #84ceff; box-shadow: 0 20px 42px #00133788 }
+#still p { margin: 1rem; font-weight: 650 }
+#demo {
+  padding: 3.5%; border-radius: 2rem;
+  background: linear-gradient(155deg,#0e558edb,#08357bbf 36%,#052860de 72%,#062057ee);
+  border: 2px solid #61d4fc;
+  box-shadow: inset 0 3px 1px #a9eaff5c, inset 0 -3px #081942b3, 0 5px #011e52, 0 6px 1px #209ac7, 0 28px 48px #00133880;
 }
-#pipes {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 1.1%; aspect-ratio: 1;
-  padding: 1.2%; background: #03163c; border-radius: 7%; box-shadow: 0 0 1px 2px #021638, 0 3px 1px #b4faff6e;
+#demo button {
+  display:flex; align-items:center; justify-content:center; min-height:44px;
+  border: 1px solid #85ccff6b; background:linear-gradient(#114e98,#052560);
+  box-shadow:0 2px #011333; border-radius:.9rem; font-size:1.05rem; font-weight:900;
 }
-.tile {
-  background: linear-gradient(148deg,#254e83, #173d75 52%, #102e63); border-radius: 14%; border: 0;
-  position: relative; min-width: 0; box-shadow: inset 0 2px #93c2ff40, inset 0 -3px #020f36a8; transition: background-color .2s;
+#demo button:disabled { opacity:.42; cursor:default }
+#demo button:enabled:hover { border-color:var(--aqua); filter:brightness(1.18) }
+#demo button:enabled:active { transform: translateY(2px) }
+#demo svg { fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.3;width:1.22rem;height:1.22rem }
+.readout, .tools { display:flex; align-items:center; gap:.4rem; font-size:.95rem; font-weight:750 }
+#demo .readout button, #demo .tools button { width:44px; border-radius:50% }
+#level { font-size:clamp(1.03rem,1.6vw,1.38rem); font-weight:920; letter-spacing:-.025em; margin-left:.25rem }
+#water { margin:0 auto; color:var(--aqua) }
+#ocean { display:block; width:100%; height:auto; aspect-ratio:1.36; touch-action:none; cursor:grab; filter:drop-shadow(0 9px 7px #01173f96) }
+#ocean:active { cursor:grabbing }
+#prompt { font-size:1rem; font-weight:740; color:#e6f6ff; line-height:1.4; margin:.15rem auto .75rem }
+.selector, .turns { display:grid; gap:.42rem; align-items:center }
+.selector { grid-template-columns: 40px minmax(3.55rem,1.42fr) 40px 1fr 1fr 1fr }
+#demo #prev, #demo #next { font-size:1.65rem }
+#pipe { font-size:1rem; font-weight:850; white-space:nowrap }
+#X { color:#ff8699 }
+#Y { color:#66ffc5 }
+#Z { color:#8dccff }
+#demo .selector [aria-pressed=true], #demo #spread[aria-pressed=true] { background:var(--axis); border-color:white; color:#03183e }
+#demo #spread[aria-pressed=true] { background:var(--aqua) }
+.turns { grid-template-columns: 1fr 1fr; margin-block:.55rem; color:var(--axis) }
+#demo #next-level, #demo .suggested, #demo #hint { background:linear-gradient(#ffe97c,#ffaf20); color:var(--ink); border-color:#fff096 }
+#demo #next-level { width:100%; margin:1rem auto }
+#demo #hint { width:auto; gap:.34rem; padding:0 .92rem; border-radius:1rem }
+#moves { margin:auto; font-size:.92rem; color:var(--ice) }
+.solved #prompt { color:var(--gold); font-size:1.25rem }
+@media (max-width:1060px) {
+  #demo { padding:.75rem }
+  .selector { gap:.3rem; grid-template-columns: 36px 1.6fr 36px 1fr 1fr 1fr }
+  #moves, #water { font-size:.83rem }
+  #pipe { font-size:.9rem }
+  #demo #hint { padding:0 .55rem }
+  .tools, .readout { gap:.25rem }
 }
-.tile.wet { background: linear-gradient(148deg, #185d91, #104277 65%, #0a3266) }
-.tile svg { display: block; width: 100%; aspect-ratio: 1; overflow: visible; transform: rotate(var(--angle)); transition: transform .26s cubic-bezier(.3,.7,.32,1.23); pointer-events: none }
-.tile use { filter: drop-shadow(1px 2px 2px #000d32aa) }
-.fixed::before, .fixed::after { content: ""; position: absolute; width: 5%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#fffbb7,#ffa212); box-shadow: 0 1px 3px #0009; top: 9%; left: 9% }
-.fixed::after { top: auto; left: auto; right: 9%; bottom: 9% }
-.tile:focus-visible { z-index: 1; outline-offset: -3px; border-radius: 14% }
-@media (hover:hover) { .tile:not([aria-disabled=true]):hover { background: #2765a7; box-shadow: inset 0 0 0 2px #98f8ff } }
-.tools { margin: 1.55rem auto 0; width: 93%; justify-content: space-between; gap: .35rem; text-align: center; font-weight: 800; text-shadow: 0 2px 4px #001545; font-size: clamp(1rem, 1.3vw, 1.18rem) }
-.tools button { flex: none; border-radius: 50%; width: 46px; height: 46px; border: 1px solid #89dbff94; background: linear-gradient(#0d509c, #072764); box-shadow: 0 3px 0 #021640; display: grid; place-items: center }
-.tools button:hover { border-color: var(--aqua); background: #165497 }
-.tools button:active { transform: translateY(2px) }
-#hint { color: var(--gold) }
-.tools .next, .preview:has(.solved) .again { display: none }
-.preview:has(.solved) .next { display: block }
-.preview:has(.solved) #reset { background: var(--gold); color: var(--ink) }
-.preview:has(.solved) #prompt { color: var(--gold) }
-.preview:has(.solved) #hint { opacity: .6 }
-.preview:has(.solved) .case { border-color: var(--gold) }
+@media (min-width:761px) and (max-height:810px) {
+  .hero { padding-block:1.5rem 3.7rem }
+  #ocean { height:clamp(217px,35svh,293px) }
+}
+@media (max-width:370px) {
+  #demo { padding:.6rem; border-radius:1.45rem }
+  #demo #hint { padding:0 .65rem }
+  #hint svg { display:none }
+  #moves { font-size:.74rem }
+  #prompt { font-size:.86rem }
+  #level { font-size:.94rem }
+  .selector { grid-template-columns: 34px 1.45fr 34px 1fr 1fr 1fr }
+}
 .bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1 }
 .bubbles i { position: absolute; width: 27px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(ellipse at 29% 23%, #e8fcff 1%, transparent 12%), radial-gradient(circle at 48% 45%, transparent 50%, #64edff66 66%, #caebff 72%); box-shadow: inset -1px -1px 3px #60faffc7; animation: drift 7s ease-in-out infinite alternate; opacity: .7 }
 .bubbles i:nth-child(1) { left: 8%; top: 29% }
@@ -151,7 +181,7 @@ h1, h2, h3 { font-weight: 930; letter-spacing: -.045em; line-height: 1.06 }
   .brand img { width: 34px; height: 34px }
   nav { gap: 1rem; font-size: .94rem }
   nav a:first-child { display: none }
-  .hero { grid-template-columns: 100%; gap: 2.4rem; padding: 1.7rem 0 4rem; justify-items: center; text-align: center }
+  .hero { grid-template-columns: 100%; gap: 1.95rem; padding: 1rem 0 4rem; justify-items: center; text-align: center }
   .hero h1 { font-size: clamp(2.55rem, 11.5vw, 3.9rem); line-height: 1.01 }
   .intro p { margin: 1em auto 1.1em; font-size: 1.04rem; max-width: 20em }
   .actions,.stars { justify-content: center }
@@ -160,8 +190,8 @@ h1, h2, h3 { font-weight: 930; letter-spacing: -.045em; line-height: 1.06 }
   .stars svg:nth-child(2) { width: 25px }
   .button { padding: .68em 1.02em; border-radius: .9rem; gap: .55em }
   .reef { background-size: 100% 100%, 100% 100%, max(100%, 36rem) 100%; min-height: 0 }
-  .preview { width: min(85vw, 23rem) }
-  .tools { margin-top: 1.05rem; max-width: 95%; font-size: .98rem }
+  .preview { width: min(91vw, 24.5rem) }
+  .tools { max-width: 100% }
   .tools button { width: 44px; height: 44px }
   .guide { grid-template-columns: 100%; max-width: 31rem; gap: 3rem; padding-block: 3rem 4.6rem }
   .phones { grid-row: 2; width: 86%; justify-self: center }

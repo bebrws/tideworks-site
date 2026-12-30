@@ -8,89 +8,13 @@
 <meta name="theme-color" content="#041d49">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
-<script defer src="puzzle.js"></script>
+<script defer src="tide-3d.js"></script>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" class="definitions" width="0" height="0" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- Cross sections use the same highlight positions for straight and curved fittings. -->
-    <linearGradient id="water">
-      <stop stop-color="#0e95c7"/><stop offset=".055" stop-color="#8dffff"/><stop offset=".18" stop-color="#20e7ff"/>
-      <stop offset=".28" stop-color="#b7ffff"/><stop offset=".4" stop-color="#42f5ff"/>
-      <stop offset=".65" stop-color="#02cfe9"/><stop offset=".88" stop-color="#0090bf"/><stop offset="1" stop-color="#53edff"/>
-    </linearGradient>
-    <linearGradient id="empty">
-      <stop stop-color="#778cb2"/><stop offset=".06" stop-color="#bdcbeb"/><stop offset=".19" stop-color="#e1ecff"/>
-      <stop offset=".27" stop-color="white"/><stop offset=".43" stop-color="#d5e5ff"/>
-      <stop offset=".69" stop-color="#9bb2dc"/><stop offset=".9" stop-color="#7189b4"/><stop offset="1" stop-color="#a7bce6"/>
-    </linearGradient>
-    <linearGradient id="metal">
-      <stop stop-color="#354975"/><stop offset=".09" stop-color="#9eafca"/><stop offset=".22" stop-color="#f1faff"/>
-      <stop offset=".39" stop-color="#a8bad8"/><stop offset=".52" stop-color="white"/><stop offset=".7" stop-color="#849abf"/>
-      <stop offset=".86" stop-color="#2b3e6c"/><stop offset="1" stop-color="#adcaee"/>
-    </linearGradient>
-    <linearGradient id="band">
-      <stop stop-color="#030d2b"/><stop offset=".13" stop-color="#0a2360"/><stop offset=".26" stop-color="#4a81e9"/>
-      <stop offset=".39" stop-color="#183e99"/><stop offset=".85" stop-color="#031337"/><stop offset="1" stop-color="#2b529b"/>
-    </linearGradient>
-    <radialGradient id="curve" href="#water" gradientUnits="userSpaceOnUse" cx="82" cy="18" r="51" fr="13"/>
-    <radialGradient id="dry-curve" href="#empty" gradientUnits="userSpaceOnUse" cx="82" cy="18" r="51" fr="13"/>
-    <radialGradient id="tip" cx=".36" cy=".25" r=".72">
-      <stop stop-color="#edffff"/><stop offset=".22" stop-color="#4ef8ff"/><stop offset=".74" stop-color="#00bede"/><stop offset="1" stop-color="#0482b3"/>
-    </radialGradient>
-    <radialGradient id="dry-tip" cx=".36" cy=".25" r=".72">
-      <stop stop-color="white"/><stop offset=".22" stop-color="#e4eeff"/><stop offset=".74" stop-color="#b0c1e5"/><stop offset="1" stop-color="#738cbc"/>
-    </radialGradient>
-    <linearGradient id="rim" x2=".3" y2="1">
-      <stop stop-color="#fff6af"/><stop offset=".2" stop-color="#ffbc15"/><stop offset=".53" stop-color="#eb7513"/>
-      <stop offset=".8" stop-color="#ffc02c"/><stop offset="1" stop-color="#ed6d05"/>
-    </linearGradient>
-    <radialGradient id="gold" cx=".36" cy=".2" r=".82">
-      <stop stop-color="#ffea6d"/><stop offset=".56" stop-color="#ffb50c"/><stop offset="1" stop-color="#f17006"/>
-    </radialGradient>
-    <g id="ferrule">
-      <rect x="28.5" width="43" height="15" y="2" rx="2.4" fill="#061e45"/>
-      <rect x="28" width="44" height="14" y="1" rx="2" fill="url(#metal)"/>
-      <rect x="27.5" width="45" height="8" y="4" rx="1.5" fill="url(#band)"/>
-      <path d="M30 2h40M30 13h40" stroke="white" stroke-opacity=".47"/>
-    </g>
-    <g id="pipe">
-      <path d="M31 0h38v100H31z" />
-      <use href="#ferrule"/><use href="#ferrule" transform="rotate(180 50 50)"/>
-    </g>
-    <g id="straight"><use href="#pipe" fill="url(#empty)"/></g>
-    <g id="straight-wet"><use href="#pipe" fill="url(#water)"/></g>
-    <g id="corner">
-      <path d="M31 0h38v18a13 13 0 0 0 13 13h18v38H82a51 51 0 0 1-51-51z"/>
-      <path d="M41 21q1 19 20 32" stroke="white" stroke-width="3.5" stroke-opacity=".6" fill="none" stroke-linecap="round"/>
-      <use href="#ferrule"/><use href="#ferrule" transform="rotate(90 50 50)"/>
-    </g>
-    <g id="bend"><use href="#corner" fill="url(#dry-curve)"/></g>
-    <g id="bend-wet"><use href="#corner" fill="url(#curve)"/></g>
-    <g id="branch">
-      <path d="M31 0h38v28q0 13 10 18H21q10-5 10-18z"/>
-      <use href="#ferrule"/>
-    </g>
-    <g id="tee"><use href="#straight" transform="rotate(90 50 50)"/><use href="#branch" fill="url(#empty)"/><circle cx="50" cy="46" r="20" fill="url(#dry-tip)" opacity=".65"/></g>
-    <g id="tee-wet"><use href="#straight-wet" transform="rotate(90 50 50)"/><use href="#branch" fill="url(#water)"/><circle cx="50" cy="46" r="20" fill="url(#tip)" opacity=".65"/></g>
-    <g id="plug">
-      <path d="M31 0h38v52H31z"/><use href="#ferrule"/>
-    </g>
-    <g id="end"><use href="#plug" fill="url(#empty)"/><circle cx="50" cy="52" r="19" fill="url(#dry-tip)"/></g>
-    <g id="end-wet"><use href="#plug" fill="url(#water)"/><circle cx="50" cy="52" r="19" fill="url(#tip)"/></g>
-    <g id="pump">
-      <use href="#plug" fill="url(#water)"/>
-      <circle cx="50" cy="50" r="34" fill="url(#rim)" stroke="#ffde70" stroke-width="1.5"/>
-      <circle cx="50" cy="50" r="28" fill="url(#gold)" stroke="#d47214" stroke-width="2"/>
-      <circle cx="50" cy="50" r="26.5" stroke="#ffea78" stroke-width="1.6" fill="none"/>
-      <g style="transform-origin:50px 50px;transform:rotate(calc(-1 * var(--angle)))">
-        <path d="M50 31C45 40 36 48 36 54a14 14 0 0 0 28 0c0-6-9-14-14-23" fill="#fffef4"/>
-        <path d="M41 55q1 6 7 7" fill="none" stroke="#ffb112" stroke-width="3" stroke-linecap="round"/>
-      </g>
-    </g>
-    <path id="star" d="M16 2Q18 2 21 10L29 11Q33 12 30 15L24 21L25 29Q25 32 21 30L16 27L9 30Q5 32 6 28L7 21L1 15Q-1 12 3 11L11 10Q14 2 16 2Z" fill="url(#gold)" stroke="#fff29a" stroke-width="1.4"/>
-  </defs>
-</svg>
+<svg class="definitions" width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#ffef75"/><stop offset="1" stop-color="#ff930a"/></linearGradient>
+  <path id="star" d="M16 2Q18 2 21 10L29 11Q33 12 30 15L24 21L25 29Q25 32 21 30L16 27L9 30Q5 32 6 28L7 21L1 15Q-1 12 3 11L11 10Q14 2 16 2Z" fill="url(#gold)" stroke="#fff29a" stroke-width="1.4"/>
+</defs></svg>
 <main>
 <div class="reef">
 <header class="wrap">
@@ -106,20 +30,37 @@
   <div class="intro">
     <div class="stars" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#star"/></svg><svg viewBox="0 0 32 32"><use href="#star"/></svg><svg viewBox="0 0 32 32"><use href="#star"/></svg></div>
     <h1 id="headline">Turn the pipes.<br><em>Let it flow.</em></h1>
-    <p>Turn pipes in 3D and bring water from the gold pump to every last bend.</p>
+    <p>Connect the gold pump to every bend. Try three of the game’s 3D puzzles right here.</p>
     <div class="actions">
       <a class="button" href="#how-to-play">How to play <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
       <span class="devices"><svg viewBox="0 0 30 26" aria-hidden="true"><rect x="2" y="2" width="17" height="22" rx="3"/><rect x="15" y="8" width="13" height="16" rx="2.5" fill="#063b84"/><path d="M8 21h3m9 0h3"/></svg>iPhone &amp; iPad</span>
     </div>
   </div>
-  <div class="preview" role="group" aria-label="Try a mini Classic puzzle. Connect all nine pieces to the gold pump and seal every open end.">
-    <div class="case">
-      <div id="pipes"><noscript>Enable JavaScript to try the puzzle, or scroll down to see the game.</noscript></div>
-    </div>
-    <div class="tools">
-      <button id="reset" aria-label="Restart puzzle"><svg class="again" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></svg><svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-      <span id="prompt" aria-live="polite">Tap a pipe to rotate</span>
-      <button id="hint" aria-label="Hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 20h4m-3 2.5h2"/><path d="M9 8q.4-3 3-3"/></svg></button>
+  <div class="preview">
+    <div id="still"><img src="flow.jpg" alt="Tideworks Level 6 in 3D" width="640" height="1391"><p>Enable WebGL and JavaScript to play the 3D demo.</p></div>
+    <div id="demo" hidden role="group" aria-label="Play the 3D demo. Connect every pipe to the gold pump.">
+      <div class="readout">
+        <strong id="level">Level 01</strong>
+        <span id="water"></span>
+        <button id="spread" aria-label="Spread pieces apart" title="Spread pieces apart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10V3h7M3 3l7.5 7.5M21 14v7h-7m7 0-7.5-7.5"/></svg></button>
+        <button id="home-view" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      </div>
+      <canvas id="ocean" width="680" height="510" tabindex="0" aria-label="3D puzzle. Drag to orbit. Select a pipe with a tap or the left and right arrow keys, choose X, Y or Z, then press minus or plus to turn."></canvas>
+      <p id="prompt" role="status"></p>
+      <div id="turns">
+        <div class="selector">
+          <button id="prev" aria-label="Previous movable pipe">‹</button><strong id="pipe"></strong><button id="next" aria-label="Next movable pipe">›</button>
+          <button id="X" aria-label="X axis">X</button><button id="Y" aria-label="Y axis">Y</button><button id="Z" aria-label="Z axis">Z</button>
+        </div>
+        <div class="turns"><button id="minus">↶ &nbsp;−90°</button><button id="plus">↷ &nbsp;+90°</button></div>
+      </div>
+      <button id="next-level" hidden>Next puzzle →</button>
+      <div class="tools">
+        <button id="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h10a6 6 0 0 1 0 12h-2M10 5l-6 6 6 6" transform="translate(0 -2)"/></svg></button>
+        <button id="reset" aria-label="Restart puzzle" title="Restart puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></svg></button>
+        <span id="moves"></span>
+        <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 20h4m-3 2.5h2"/></svg>Hint</button>
+      </div>
     </div>
   </div>
 </section>
@@ -134,7 +75,7 @@
     <h2 id="how">Follow the water.</h2>
     <p>Water turns the pipes aqua as it flows. Fill every pipe and close every opening to win. Finish at or under par for three stars.</p>
     <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 1 10 5.5v11L12 23 2 17.5v-11zM2 6.5 12 12l10-5.5M12 12v11"/></svg>36 puzzles in 3D</h3>
-    <p>Drag the water to look around. Tap the diagonal arrows to separate the layers. Pick a pipe and an axis, then turn it 90° in either direction.</p>
+    <p>Drag to look around. Tap the diagonal arrows to separate the layers. Select a pipe, choose X, Y or Z, then turn it 90° in either direction.</p>
     <h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 20h4m-3 2.5h2"/></svg>Stuck on a turn?</h3>
     <p>Gold bands hold fixed pipes in place. Look for an orange opening on a movable pipe, or tap Hint to see which way to turn it.</p>
     <a class="more" href="support.html">Get help with the game <span aria-hidden="true">→</span></a>
@@ -146,6 +87,7 @@
   <a href="support.html">Player support</a>
   <a href="support.html#ads">Report an ad</a>
   <a href="privacy.html">Privacy policy</a>
+  <a href="notices.txt">Licenses</a>
 </footer>
 </body>
 </html>
